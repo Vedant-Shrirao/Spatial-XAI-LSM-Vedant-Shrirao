@@ -1,0 +1,40 @@
+{
+  "total_area_km2": 2026.38,
+  "classes": [
+    {
+      "class_id": 1,
+      "class_name": "Very Low",
+      "pixels": 868736,
+      "area_km2": 781.86,
+      "percent": 38.58
+    },
+    {
+      "class_id": 2,
+      "class_name": "Low",
+      "pixels": 503847,
+      "area_km2": 453.46,
+      "percent": 22.38
+    },
+    {
+      "class_id": 3,
+      "class_name": "Moderate",
+      "pixels": 400239,
+      "area_km2": 360.22,
+      "percent": 17.78
+    },
+    {
+      "class_id": 4,
+      "class_name": "High",
+      "pixels": 313107,
+      "area_km2": 281.8,
+      "percent": 13.91
+    },
+    {
+      "class_id": 5,
+      "class_name": "Very High",
+      "pixels": 165605,
+      "area_km2": 149.04,
+      "percent": 7.36
+    }
+  ]
+}
