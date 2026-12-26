@@ -301,50 +301,54 @@ def main():
 
                 # Counterfactual What-If Controls (tied to actual VIF-selected multi-source drivers)
                 with st.expander("Counterfactual What-If Simulator (Road-Cutting & Land-Cover Change)", expanded=True):
-                    orig_road = float(base_res["features"]["dist_road_m"])
-                    orig_bsi = float(base_res["features"]["bsi"])
-                    orig_ndwi = float(base_res["features"]["ndwi"])
+                    available_sim_features = [
+                        name for name in ("dist_road_m", "bsi", "ndwi")
+                        if name in base_res["features"]
+                    ]
+                    sim_feats = dict(base_res["features"])
+                    if available_sim_features:
+                        s1, s2, s3 = st.columns(3)
+                        controls = {}
+                        if "dist_road_m" in base_res["features"]:
+                            orig_road = float(base_res["features"]["dist_road_m"])
+                            controls["dist_road_m"] = s1.slider(
+                                "Road Distance (m)",
+                                min_value=0.0,
+                                max_value=float(max(1500.0, round(orig_road + 200.0, -1))),
+                                value=round(orig_road, 1),
+                                step=10.0,
+                                key=f"road_{coord_key}",
+                            )
+                        if "bsi" in base_res["features"]:
+                            orig_bsi = float(base_res["features"]["bsi"])
+                            controls["bsi"] = s2.slider(
+                                "Bare Soil Index (BSI)",
+                                min_value=-0.50,
+                                max_value=0.55,
+                                value=round(float(np.clip(orig_bsi, -0.50, 0.55)), 2),
+                                step=0.02,
+                                key=f"bsi_{coord_key}",
+                            )
+                        if "ndwi" in base_res["features"]:
+                            orig_ndwi = float(base_res["features"]["ndwi"])
+                            controls["ndwi"] = s3.slider(
+                                "Surface Moisture (NDWI)",
+                                min_value=-0.90,
+                                max_value=0.40,
+                                value=round(float(np.clip(orig_ndwi, -0.90, 0.40)), 2),
+                                step=0.02,
+                                key=f"ndwi_{coord_key}",
+                            )
+                        sim_feats.update(controls)
+                    else:
+                        st.info("This local DEM-only build has no Sentinel-2 or OSM counterfactual layers.")
 
-                    s1, s2, s3 = st.columns(3)
-                    sim_road = s1.slider(
-                        "Road Distance (m)",
-                        min_value=0.0,
-                        max_value=float(max(1500.0, round(orig_road + 200.0, -1))),
-                        value=round(orig_road, 1),
-                        step=10.0,
-                        key=f"road_{coord_key}",
-                        help="Decrease toward 0 m to simulate cutting a new hill road adjacent to this slope.",
-                    )
-                    sim_bsi = s2.slider(
-                        "Bare Soil Index (BSI)",
-                        min_value=-0.50,
-                        max_value=0.55,
-                        value=round(float(np.clip(orig_bsi, -0.50, 0.55)), 2),
-                        step=0.02,
-                        key=f"bsi_{coord_key}",
-                        help="Increase BSI to simulate deforestation / exposed bare earth; decrease to simulate forest canopy.",
-                    )
-                    sim_ndwi = s3.slider(
-                        "Surface Moisture (NDWI)",
-                        min_value=-0.90,
-                        max_value=0.40,
-                        value=round(float(np.clip(orig_ndwi, -0.90, 0.40)), 2),
-                        step=0.02,
-                        key=f"ndwi_{coord_key}",
-                        help="Adjust Sentinel-2 optical surface moisture index.",
-                    )
-
-                is_simulated = (
-                    abs(sim_road - orig_road) > 1.0
-                    or abs(sim_bsi - orig_bsi) > 0.009
-                    or abs(sim_ndwi - orig_ndwi) > 0.009
+                is_simulated = any(
+                    sim_feats.get(name) != base_res["features"].get(name)
+                    for name in ("dist_road_m", "bsi", "ndwi")
                 )
 
                 if is_simulated:
-                    sim_feats = dict(base_res["features"])
-                    sim_feats["dist_road_m"] = sim_road
-                    sim_feats["bsi"] = sim_bsi
-                    sim_feats["ndwi"] = sim_ndwi
                     active_res = infer_from_feature_dict(sim_feats, bundle)
                     delta_pp = (active_res["xgb_prob"] - base_res["xgb_prob"]) * 100.0
                     delta_color = "#c0392b" if delta_pp > 0 else "#1a9641"
