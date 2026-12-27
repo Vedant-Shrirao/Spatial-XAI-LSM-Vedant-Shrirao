@@ -216,8 +216,3 @@ streamlit run app/demo.py
 ## Author
 
 **Vedant Shrirao** (`CS24B1062`)
-
-## Original Project Credit
-
-Original project and research pipeline: **Shravan Konale** (`CS24B1023`),
-B.Tech Computer Science and Engineering, IIIT Raichur.
