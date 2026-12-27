@@ -208,9 +208,9 @@ streamlit run app/demo.py
 
 ---
 
-## Maintainer
+## Author
 
-**Vedant Shrirao**
+**Vedant Shrirao** (`CS24B1062`)
 
 ## Original Project Credit
 
