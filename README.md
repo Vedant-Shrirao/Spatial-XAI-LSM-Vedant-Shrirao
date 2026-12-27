@@ -160,11 +160,11 @@ Spatial-XAI-LSM/
 
 > **Prerequisite:** Heavy raster GeoTIFFs (`terrain_stack.tif`, `susceptibility_map.tif`) and raw downloads are excluded from Git via `.gitignore` and regenerated cleanly by scripts `00` through `04`. Place the GSI Pan-India Landslide Inventory parquet file (`gsi_landslides.parquet` from [Bharatlas](https://bharatlas.com/view/gsi_landslide_inventory)) inside `data/raw/` before running.
 
-> **Local DEM fallback:** This checkout currently includes a generated 7-band DEM terrain stack and trained DEM-only model bundle, so the application runs without the unavailable GSI/Sentinel-2/OSM download inputs. The full multi-source pipeline remains available through the scripts above.
+> **Local DEM fallback:** The development workspace has a generated 7-band DEM stack and DEM-only model bundle. Heavy raster files and raw downloads are intentionally excluded from Git, so a fresh clone must regenerate its local artifacts before launching the app.
 
 ```bash
 # 1. Clone the repository
-git clone <your-github-repository-url>
+git clone https://github.com/Vedant-Shrirao/Spatial-XAI-LSM-Vedant-Shrirao.git
 cd Spatial-XAI-LSM-Vedant-Shrirao
 
 # 2. Create and activate a virtual environment
@@ -177,15 +177,20 @@ python -m venv .venv
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Run the full multi-source geospatial & XAI pipeline
+# 4. Fetch the boundary and DEM, then create the initial DEM terrain stack
 python src/00_fetch_data.py
+python src/01_build_rasters.py
+
+# 5. Fetch Sentinel-2 and OSM layers, then rebuild the fused terrain stack
 python src/00_fetch_extras.py
 python src/01_build_rasters.py
+
+# 6. Build the dataset and train/evaluate the models
 python src/02_sample_dataset.py
 python src/03_train_compare.py
-python src/04_generate_map.py
 
-# 5. Launch the interactive Streamlit explorer
+# 7. Generate susceptibility maps and launch the interactive explorer
+python src/04_generate_map.py
 streamlit run app/demo.py
 ```
 
